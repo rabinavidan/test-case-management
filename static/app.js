@@ -990,6 +990,9 @@ function goToTourStep(i) {
   if (step.onEnter) step.onEnter();
   renderTourOverlay();
   setTimeout(() => {
+    // Next/Back within the delay moved on to another step: revealing this
+    // one's section now would switch the home tab back under the new step.
+    if (state.tourStep !== i) return;
     const target = document.querySelector(`[data-testid="${step.targetId}"]`);
     if (!target) return;
     revealHomeSection(target);
@@ -1031,7 +1034,7 @@ function renderShowcaseSection(sections) {
   const expanded = isShowcaseExpanded();
   return `
     <div class="mb-6">
-      <button type="button" onclick="toggleShowcase()" id="showcase-toggle-btn"
+      <button type="button" onclick="toggleShowcase()" id="showcase-toggle-btn" data-testid="showcase-toggle-btn"
         aria-expanded="${expanded}" aria-controls="showcase-content"
         class="w-full flex items-center justify-between gap-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-left transition-colors shadow-sm">
         <span class="flex items-center gap-2 text-sm font-semibold text-slate-700">
