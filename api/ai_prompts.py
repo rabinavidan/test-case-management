@@ -28,36 +28,12 @@ def _reviewer_feedback_block(rejections: list[dict] | None) -> str:
         f"and avoid the problems they named:\n{lines}"
     )
 
-# One worked example (few-shot). The eval baseline for small models showed
-# the main failure is the *shape* of the answer — 20% of runs returned no
-# parseable JSON — which a concrete input/output pair fixes better than a
-# schema description alone. The example feature (a shopping cart) is
-# deliberately outside evals/datasets/test_generation.json and avoids its
-# required keywords, so it teaches format without leaking answers.
-TESTCASE_GENERATION_FEW_SHOT_EXAMPLE = (
-    "Example.\n"
-    "Input:\nSuite: Checkout\nFeature description: Shoppers can change the quantity of an item "
-    "in their cart; stock is limited to 5 per item.\nGenerate exactly 2 test cases.\n"
-    "Output:\n"
-    '{"test_cases": ['
-    '{"title": "Raising quantity updates the line total", '
-    '"description": "Changing quantity recalculates the price of that cart line.", '
-    '"steps": "1. Add an item priced 10 to the cart\\n2. Set its quantity to 3", '
-    '"expected_result": "The line total shows 30 and the cart total updates", "priority": "high"}, '
-    '{"title": "Quantity above stock is capped at 5", '
-    '"description": "The cart never holds more units than are in stock.", '
-    '"steps": "1. Add an item with 5 in stock\\n2. Set its quantity to 8", '
-    '"expected_result": "Quantity is set to 5 and a stock-limit message is shown", "priority": "medium"}'
-    "]}"
-)
-
 TESTCASE_GENERATION_SYSTEM_PROMPT = (
     "You are a senior QA engineer. Generate detailed, actionable test cases for the given feature. "
     "Each test case must be concise, unambiguous, and cover a distinct scenario. "
-    "Respond with ONLY a JSON object matching exactly this schema, no prose or code fences:\n"
+    "Respond with a JSON object matching exactly this schema:\n"
     '{"test_cases": [{"title": str, "description": str, "steps": str, '
-    '"expected_result": str, "priority": "low"|"medium"|"high"|"critical"}]}\n\n'
-    + TESTCASE_GENERATION_FEW_SHOT_EXAMPLE
+    '"expected_result": str, "priority": "low"|"medium"|"high"|"critical"}]}'
 )
 
 
