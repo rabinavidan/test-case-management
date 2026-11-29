@@ -1,43 +1,29 @@
 version: 2
 
+# One PR per ecosystem for every minor/patch bump (grouped), and one PR per
+# major bump (ungrouped, so each breaking change is reviewed and CI'd alone).
+# Before grouping, a weekly run opened ~20 single-package PRs.
+
 updates:
-  # Monolith + test tooling (requirements.txt, requirements-test.txt)
+  # Monolith + test tooling (requirements*.txt) and each microservice's own
+  # requirements.txt for its Docker image. One entry, so a shared package
+  # (fastapi, pydantic, ...) is bumped across every image in the same PR —
+  # the monolith/services parity test then checks them together.
   - package-ecosystem: "pip"
-    directory: "/"
+    directories:
+      - "/"
+      - "/services/auth"
+      - "/services/projects"
+      - "/services/runs"
+      - "/services/ai"
+      - "/services/gateway"
+      - "/services/worker"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
-
-  # Microservices — each has its own requirements.txt for its Docker image
-  - package-ecosystem: "pip"
-    directory: "/services/auth"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 3
-
-  - package-ecosystem: "pip"
-    directory: "/services/projects"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 3
-
-  - package-ecosystem: "pip"
-    directory: "/services/runs"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 3
-
-  - package-ecosystem: "pip"
-    directory: "/services/ai"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 3
-
-  - package-ecosystem: "pip"
-    directory: "/services/gateway"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 3
+    groups:
+      python-minor-patch:
+        update-types: ["minor", "patch"]
 
   # Playwright/TypeScript E2E suite
   - package-ecosystem: "npm"
@@ -45,6 +31,9 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      e2e-minor-patch:
+        update-types: ["minor", "patch"]
 
   # GitHub Actions workflow dependencies (actions/checkout, etc.)
   - package-ecosystem: "github-actions"
@@ -52,3 +41,6 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      actions-minor-patch:
+        update-types: ["minor", "patch"]
