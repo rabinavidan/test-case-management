@@ -3,12 +3,31 @@
     "playwright": {
       "command": "tests/e2e/node_modules/.bin/playwright-mcp",
       "args": [
-        "--browser", "chromium",
-        "--executable-path", "/opt/pw-browsers/chromium",
+        "--browser",
+        "chromium",
+        "--executable-path",
+        "/opt/pw-browsers/chromium",
         "--headless",
-        "--viewport-size", "1280x720",
-        "--caps", "vision"
+        "--viewport-size",
+        "1280x720",
+        "--caps",
+        "vision"
       ]
     }
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-edited-file.sh",
+            "timeout": 60,
+            "statusMessage": "Linting the edited file"
+          }
+        ]
+      }
+    ]
   }
 }

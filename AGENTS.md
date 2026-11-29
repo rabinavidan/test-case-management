@@ -49,6 +49,13 @@ uvicorn api.main:app --port 8000            # run the monolith
 - **Prompts**: a change to `api/ai_prompts.py` changes the prompt's version;
   `eval-harness.yml` gates it against `evals/baselines/`.
 
+## Harness
+
+`.claude/settings.json` runs `.claude/hooks/check-edited-file.sh` after every
+Write/Edit: ruff on a `.py` file, ESLint on a `tests/e2e` file. A failure is
+fed back to the agent immediately, so lint and layering errors are fixed at
+the edit, not discovered in CI.
+
 ## Never
 
 - Commit a secret, token or real credential. Placeholders stay placeholders.
