@@ -11,7 +11,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
-from shared.spa import is_page_path
+from shared.spa import is_page_path, standalone_page
 
 from . import ai_review
 
@@ -164,6 +164,12 @@ if os.path.exists(static_dir):
 
     @app.get("/{full_path:path}", include_in_schema=False)
     def serve_spa(full_path: str):
+        if full_path.startswith("work/"):
+            page = standalone_page(static_dir, full_path)
+            if page is None:
+                return HTMLResponse(status_code=404, content="Not Found")
+            with open(page, encoding="utf-8") as f:
+                return HTMLResponse(content=f.read(), headers={"Cache-Control": "no-cache"})
         # A missing API route, file or platform path is a real 404, not the
         # SPA's index.html with a 200 (see shared/spa.py).
         if not is_page_path(full_path):

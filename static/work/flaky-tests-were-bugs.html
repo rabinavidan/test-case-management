@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Two Flaky Tests That Were Product Bugs — Rabin Avidan</title>
+  <meta name="description" content="Case study: two intermittently failing Playwright tests traced to real product bugs — a CSS transition that animated layout and a stale setTimeout in a guided tour. Root-caused and fixed without loosening a single assertion." />
+  <meta property="og:title" content="Two Flaky Tests That Were Product Bugs" />
+  <meta property="og:description" content="&quot;Flaky&quot; is not a root cause. Two intermittent E2E failures, traced to the product and fixed there." />
+  <meta property="og:type" content="article" />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85em; background: #f1f5f9; border-radius: .25rem; padding: .05rem .3rem; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="border-b border-slate-200 bg-white">
+    <nav class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between text-sm">
+      <a href="/#home/repos" data-testid="case-back" class="font-semibold text-blue-700 hover:text-blue-900">← Work</a>
+      <span class="text-slate-500">Rabin Avidan · Automation Architect</span>
+    </nav>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-10">
+    <article data-testid="case-study" data-slug="flaky-tests-were-bugs">
+      <p class="text-xs font-bold uppercase tracking-widest text-sky-700">Case study · E2E automation</p>
+      <h1 class="text-3xl font-black leading-tight mt-2">Two flaky tests that were product bugs</h1>
+      <p class="text-lg text-slate-600 mt-3">"Flaky" is a symptom, not a root cause. Two Playwright tests in this repository failed some of the time; both turned out to be real bugs in the product, and both were fixed there, without loosening a single assertion.</p>
+      <ul class="flex flex-wrap gap-1.5 mt-4" aria-label="Stack">
+        <li class="text-xs font-medium bg-slate-200/70 rounded-full px-2.5 py-0.5">Playwright</li>
+        <li class="text-xs font-medium bg-slate-200/70 rounded-full px-2.5 py-0.5">TypeScript</li>
+        <li class="text-xs font-medium bg-slate-200/70 rounded-full px-2.5 py-0.5">Vanilla JS</li>
+        <li class="text-xs font-medium bg-slate-200/70 rounded-full px-2.5 py-0.5">CSS</li>
+      </ul>
+
+      <h2 class="text-xl font-bold mt-10">The rule</h2>
+      <p class="mt-2">This repository runs an <a class="text-blue-700 underline" href="https://github.com/rabinavidan/test-case-management/blob/main/scripts/assertion_guard.py">Assertion Guard</a> in CI: a test may not be made to pass by deleting, skipping, loosening or inverting an <code>expect()</code>. So a red test leaves two options: fix the selector, or fix the product. A retry or a bigger budget is not one of them.</p>
+
+      <h2 class="text-xl font-bold mt-10">Bug 1: a card that changes size after it renders</h2>
+      <p class="mt-2"><strong>Symptom.</strong> A layout-budget test failed on a phone viewport in 2 of 4 runs: a Success Stories card measured about 594px against a 530px budget. Every other viewport passed.</p>
+      <p class="mt-2"><strong>Investigation.</strong> Measuring every card at 390px gave the same height for all six, so the carousel was not measuring a different card each time. Sampling one card over time showed the real pattern: <code>588px</code> on the first frame, <code>500px</code> 300ms later.</p>
+      <p class="mt-2"><strong>Root cause.</strong> The card had <code>transition-all duration-300</code> for a hover effect. <code>all</code> includes width and height, so as the carousel laid out, the card animated from its initial size to its final one. The test measured inside that window about half the time.</p>
+      <p class="mt-2"><strong>Fix.</strong> Transition only what the hover uses: <code>transform</code>, <code>border-color</code> and <code>box-shadow</code>. The card is 500px from its first frame.</p>
+      <p class="mt-2"><strong>Result.</strong> 246 of 246 passed across 6 repeats of the file.</p>
+
+      <h2 class="text-xl font-bold mt-10">Bug 2: a timer from a step the user already left</h2>
+      <p class="mt-2"><strong>Symptom.</strong> Step 2 of the guided Recruiter Tour should open the architecture panel. The test was thought to be order-dependent; run alone, it still failed 4 times out of 5.</p>
+      <p class="mt-2"><strong>Investigation.</strong> Logging every tab switch during the tour showed two calls: step 2 opened the architecture topic, then a call from step 1 switched back to Leadership.</p>
+      <p class="mt-2"><strong>Root cause.</strong> Each step scrolls to its section in a <code>setTimeout</code> 100ms after it opens. Clicking Next inside those 100ms let step 1's callback run after step 2 and undo it. Playwright clicks fast; so do some people.</p>
+      <p class="mt-2"><strong>Fix.</strong> The callback returns early if the tour has moved to another step. A second bug surfaced on the way: step 2's target had an <code>id</code> but not the <code>data-testid</code> the tour looks up, so it was never highlighted. That was fixed too.</p>
+      <p class="mt-2"><strong>Result.</strong> 50 of 50 passed across 5 repeats of the file.</p>
+
+      <h2 class="text-xl font-bold mt-10">What this shows</h2>
+      <ul class="list-disc pl-5 mt-2 space-y-1">
+        <li>Measure before theorising: sampling the height over time found the cause in one run.</li>
+        <li>An intermittent test is evidence. Both failures were bugs a real user could hit.</li>
+        <li>Guarding the assertions is what forces the fix into the product instead of the test.</li>
+      </ul>
+
+      <h2 class="text-xl font-bold mt-10">Evidence</h2>
+      <ul class="list-disc pl-5 mt-2 space-y-1">
+        <li><a class="text-blue-700 underline" href="https://github.com/rabinavidan/test-case-management/pull/351">Pull request #351</a>: both fixes, with the repeat runs</li>
+        <li><a class="text-blue-700 underline" href="https://github.com/rabinavidan/test-case-management/tree/main/tests/e2e/tests/portfolio">The portfolio E2E specs</a></li>
+      </ul>
+      <p class="text-sm text-slate-500 mt-8">No performance or time-saving figures are claimed here; only the repeat-run counts above were measured.</p>
+    </article>
+  </main>
+</body>
+</html>
