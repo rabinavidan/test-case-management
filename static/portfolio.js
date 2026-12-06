@@ -693,9 +693,9 @@ function buildPortfolioSections() {
       <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-6 p-6">
         <!-- Left: headline copy styled like the banner -->
         <div class="flex-1 min-w-0">
-          <p class="text-[11px] font-bold uppercase tracking-[.25em] mb-2" style="color:rgba(0,200,255,.7)">Hands-on Automation Tech Lead | Software Engineer</p>
-          <div class="blur-in"><h2 class="text-xl lg:text-2xl font-black leading-tight mb-1 owner-title-flash">Automation Infrastructure, Backend &amp; AI Engineering</h2></div>
-          <p class="text-xs mb-3" data-testid="hero-leadership" style="color:rgba(100,200,255,.75)">I build automation frameworks, backend services and AI-assisted quality workflows, with hands-on technical leadership across Israel, USA and India.</p>
+          <p class="text-[11px] font-bold uppercase tracking-[.25em] mb-2" style="color:rgba(0,200,255,.7)">Automation Architect · Tech Lead</p>
+          <div class="blur-in"><h2 class="text-xl lg:text-2xl font-black leading-tight mb-1 owner-title-flash">Test Infrastructure · Backend · AI-assisted QA</h2></div>
+          <p class="text-xs mb-3" data-testid="hero-leadership" style="color:rgba(100,200,255,.75)">I design test automation and the CI quality gates that make a red build explain itself, with hands-on leadership across Israel, USA and India.</p>
           <!-- Meta row -->
           <div class="flex flex-wrap items-center gap-3 text-[11px]" style="color:rgba(255,255,255,.5)">
             <span class="flex items-center gap-1.5"><span style="color:rgba(0,200,255,.6)">🏢</span><span class="font-semibold text-white/70">ZoomInfo</span></span>

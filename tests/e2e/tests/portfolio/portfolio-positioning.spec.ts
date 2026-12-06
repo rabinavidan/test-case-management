@@ -12,8 +12,8 @@ guestTest.describe('Guest recruiter view — Tech Lead positioning', () => {
   });
 
   guestTest('the hero shows the Tech Lead role label, not the old title', async ({ page }) => {
-    // assertion-change-approved: the owner asked for this role line, and for no role badge beside the name
-    await guestExpect(page.getByText('Hands-on Automation Tech Lead | Software Engineer')).toBeVisible();
+    // assertion-change-approved: the owner chose a single-role line (Automation Architect) for the hero, and no role badge beside the name
+    await guestExpect(page.getByText('Automation Architect · Tech Lead', { exact: true })).toBeVisible();
     await guestExpect(page.locator('.owner-banner').getByText('Automation Tech Lead', { exact: true })).toHaveCount(0);
     await guestExpect(page.locator('.owner-banner').getByText('Site Owner', { exact: true })).toHaveCount(0);
     await guestExpect(page.getByTestId('hero-leadership')).toContainText('Israel, USA and India');
