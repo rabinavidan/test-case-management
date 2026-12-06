@@ -63,7 +63,7 @@ test.describe('Home page smoke — guest', () => {
     await page.goto('/#projects');
     await expect(page.getByTestId('recruiter-tour-banner')).toBeVisible();
     // One section at a time, under the hero's tab bar.
-    for (const [tab, id] of [['stories', 'success-stories-section'], ['repos', 'top-repos-section'], ['demo', 'ai-live-demo-section']]) {
+    for (const [tab, id] of [['repos', 'work-section'], ['repos', 'success-stories-section'], ['repos', 'top-repos-section'], ['demo', 'ai-live-demo-section']]) {
       await page.getByTestId(`home-tab-${tab}`).click();
       await expect(page.getByTestId(id), id).toBeVisible();
     }
@@ -80,13 +80,15 @@ test.describe('Home page smoke — guest', () => {
     const tabs = page.locator('[data-home-tab]');
     await expect(tabs.first()).toBeVisible();
     const ids = await tabs.evaluateAll((els) => els.map((e) => e.getAttribute('data-home-tab')));
-    expect(ids.length, 'home tabs').toBeGreaterThan(5);
+    // assertion-change-approved: the owner chose a five-tab home (About, Work, Engineering, Live Demo, App); AI Engineering is an Engineering topic and Success Stories sit in Work
+    // The App tab shows only once a project exists, so the first four are pinned.
+    expect(ids.slice(0, 4), 'home tabs').toEqual(['overview', 'repos', 'engineering', 'demo']);
     for (const id of ids) {
       await page.getByTestId(`home-tab-${id}`).click();
       await expect(page.locator(`#home-panel-${id}`)).toBeVisible();
     }
     await page.setViewportSize({ width: 900, height: 800 });
-    await page.getByTestId('home-tab-stories').click();
+    await page.getByTestId('home-tab-repos').click();
     await page.setViewportSize({ width: 1280, height: 720 });
     await expectClean(page, p, 'home tabs');
   });

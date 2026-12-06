@@ -32,7 +32,8 @@ guestTest.describe('Home tab bar — the indicator', () => {
     };
     await settled();
 
-    await page.getByTestId('home-tab-ai').click();
+    await page.getByTestId('home-tab-engineering').click();
+    await page.getByTestId('home-subtab-ai').click();
     await settled();
 
     await page.setViewportSize({ width: 900, height: 800 });
@@ -67,8 +68,8 @@ guestTest.describe('Hero headline', () => {
     await page.goto('/#projects');
     const title = page.locator('.owner-banner h2');
     // The <br> between the two lines adds no space to the text.
-    // assertion-change-approved: the hero headline was reworded at the owner's request
-    await guestExpect(title).toHaveText('Automation Infrastructure, Backend & AI Engineering');
+    // assertion-change-approved: the owner chose three-keyword hero headline (one role, three keywords, one value sentence)
+    await guestExpect(title).toHaveText('Test Infrastructure · Backend · AI-assisted QA');
     const inner = await title.evaluate((h2) => Array.from(h2.querySelectorAll('*')).map((el) => ({
       tag: el.tagName,
       transform: getComputedStyle(el).transform,

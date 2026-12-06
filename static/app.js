@@ -1227,7 +1227,7 @@ async function renderProjects() {
 
   // Portfolio sections for the guest home: static/portfolio.js.
   const {
-    archDiagram, demoBanner, techStackBanner, sysArchBanner, ownerCard, overviewSection, successStoriesSection, topReposSection, aiLiveDemoSection, leadershipImpactSection, deliveryWorkflowSection, testPyramidSection, aiFirstEngineeringSection, kpiDashboardSection, architectureStorySection, recruiterTourBanner, hydrateLiveKpis,
+    archDiagram, demoBanner, techStackBanner, sysArchBanner, ownerCard, overviewSection, successStoriesSection, topReposSection, workSection, aiLiveDemoSection, leadershipImpactSection, deliveryWorkflowSection, testPyramidSection, aiFirstEngineeringSection, kpiDashboardSection, architectureStorySection, recruiterTourBanner, hydrateLiveKpis,
   } = buildPortfolioSections();
 
   if (!state.projects.length) {
@@ -1235,7 +1235,7 @@ async function renderProjects() {
       <div class="fade-in">
         ${ownerCard}
         ${homeTabsHtml({
-          overview: overviewSection, stories: successStoriesSection, repos: topReposSection, demo: aiLiveDemoSection,
+          overview: overviewSection, repos: workSection + topReposSection + successStoriesSection, demo: aiLiveDemoSection,
           leadership: leadershipImpactSection + deliveryWorkflowSection, strategy: testPyramidSection,
           ai: aiFirstEngineeringSection, kpis: kpiDashboardSection,
           architecture: getToken() ? "" : demoBanner + renderShowcaseSection([archDiagram, techStackBanner, sysArchBanner, architectureStorySection]),
@@ -1258,7 +1258,7 @@ async function renderProjects() {
     hydrateLiveKpis();
     initHomeCarousels();
     initAiPipelineDemo(document.querySelector('[data-testid="ai-live-demo-section"]'));
-    if (!state.user) { applyReveal(el); positionHomeTabIndicator(); }
+    if (!state.user) { applyReveal(el); positionHomeTabIndicator(); scrollToAliasedSection(); }
     return;
   }
 
@@ -1328,7 +1328,7 @@ async function renderProjects() {
     <div class="fade-in">
       ${ownerCard}
       ${homeTabsHtml({
-        overview: overviewSection, stories: successStoriesSection, repos: topReposSection, demo: aiLiveDemoSection,
+        overview: overviewSection, repos: workSection + topReposSection + successStoriesSection, demo: aiLiveDemoSection,
         leadership: leadershipImpactSection + deliveryWorkflowSection, strategy: testPyramidSection,
         ai: aiFirstEngineeringSection, kpis: kpiDashboardSection,
         architecture: getToken() ? "" : demoBanner + renderShowcaseSection([archDiagram, techStackBanner, sysArchBanner, architectureStorySection]),
@@ -1342,7 +1342,7 @@ async function renderProjects() {
   hydrateLiveKpis();
   initHomeCarousels();
   initAiPipelineDemo(document.querySelector('[data-testid="ai-live-demo-section"]'));
-  if (!state.user) { applyReveal(el); positionHomeTabIndicator(); }
+  if (!state.user) { applyReveal(el); positionHomeTabIndicator(); scrollToAliasedSection(); }
 }
 
 async function loadProjectStats(projects) {
@@ -3436,6 +3436,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
   loadSidebar();
+  // /app is the product's own address: the portfolio lives at /, and a guest
+  // landing on /app opens straight on the App tab (the test workspace).
+  if (window.location.pathname.replace(/\/+$/, "") === "/app" && !window.location.hash) {
+    history.replaceState(null, "", `/app#${getToken() ? "projects" : "home/projects"}`);
+  }
   router();
   // Fetch and display live version
   fetch("/api/version").then(r => r.json()).then(d => {
@@ -4611,21 +4616,51 @@ function applyTcFilter() {
 // of its own, picked from a second row of tabs inside it. #home/<id> links
 // straight to any tab or topic; anything that scrolls to a section (the
 // Recruiter Tour, "View architecture") switches to it first.
+// Five tabs: About, Work, Engineering, Live Demo, App (the product itself,
+// also reachable at /app). Ids are kept from the seven-tab layout so old
+// #home/<id> links still land: see HOME_TAB_ALIASES.
 const HOME_TABS = [
-  { id: "overview",    label: "About Me",              icon: "👋" },
-  { id: "repos",       label: "Portfolio",             icon: "📦" },
-  { id: "engineering", label: "Engineering Practices", icon: "🛠️" },
-  { id: "ai",          label: "AI Engineering",        icon: "🤖" },
-  { id: "demo",        label: "AI Pipeline",           icon: "⚡" },
-  { id: "stories",     label: "Engineering Insights",  icon: "⭐" },
-  { id: "projects",    label: "Test Workspace",        icon: "📁" },
+  { id: "overview",    label: "About",       icon: "👋" },
+  { id: "repos",       label: "Work",        icon: "📦" },
+  { id: "engineering", label: "Engineering", icon: "🛠️" },
+  { id: "demo",        label: "Live Demo",   icon: "⚡" },
+  { id: "projects",    label: "App",         icon: "📁" },
 ];
 const ENGINEERING_TOPICS = [
   { id: "strategy",     label: "Test Strategy" },
   { id: "kpis",         label: "Quality Metrics" },
   { id: "architecture", label: "How TestFlow Works" },
+  { id: "ai",           label: "AI Engineering" },
   { id: "leadership",   label: "Technical Leadership" },
 ];
+// Tabs merged into another one: Engineering Insights (stories) now sits in Work.
+const HOME_TAB_ALIASES = { stories: "repos" };
+// An old #home/<alias> link lands on the tab that now holds its content, and
+// on the content itself: stories sit below the Work cards.
+const HOME_ALIAS_SECTIONS = { stories: "success-stories-section" };
+
+function scrollToAliasedSection() {
+  const [route, tab] = window.location.hash.replace("#", "").split("/");
+  const id = route === "home" && HOME_ALIAS_SECTIONS[tab];
+  const el = id && document.querySelector(`[data-testid="${id}"]`);
+  if (!el) return;
+  // Clear the sticky tab bar, as showHomeTab does for a panel.
+  const bar = document.querySelector('[data-testid="home-tabs"]');
+  const pin = () => {
+    const gap = bar ? parseFloat(getComputedStyle(bar).top) + bar.getBoundingClientRect().height + 8 : 0;
+    window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - gap });
+  };
+  pin();
+  // Content above keeps settling after render (late CSS, images), which would
+  // carry the section off screen: re-pin on every layout change until the
+  // visitor scrolls on their own, or for 3s at most.
+  const ro = new ResizeObserver(pin);
+  ro.observe(document.body);
+  const events = ["wheel", "touchstart", "keydown", "pointerdown"];
+  const stop = () => { ro.disconnect(); events.forEach((e) => window.removeEventListener(e, stop)); };
+  events.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+  setTimeout(stop, 3000);
+}
 let _homeTab = null;   // selected top-level tab
 let _homeTopic = null; // selected Engineering topic
 
@@ -4633,7 +4668,7 @@ const _isTopic = (id) => ENGINEERING_TOPICS.some((t) => t.id === id);
 
 function _homeTabFromHash() {
   const [route, tab] = window.location.hash.replace("#", "").split("/");
-  return route === "home" ? tab : null;
+  return route === "home" ? (HOME_TAB_ALIASES[tab] || tab) : null;
 }
 
 // `panels` maps a tab or topic id to its HTML. Signed in, there are no tabs:
@@ -4710,6 +4745,7 @@ function positionHomeTabIndicator() {
 
 // Shows a top-level tab, or - given a topic id - Engineering with that topic.
 function showHomeTab(id, { focus = false, scroll = true } = {}) {
+  id = HOME_TAB_ALIASES[id] || id;
   let tab = id;
   if (_isTopic(id)) {
     if (!document.getElementById(`home-subpanel-${id}`)) return;

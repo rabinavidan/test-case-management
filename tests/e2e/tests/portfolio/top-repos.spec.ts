@@ -16,14 +16,14 @@ guestTest.describe('Guest home page — Open-Source Repositories', () => {
     await guestExpect(page.getByTestId('top-repos-section')).toBeVisible();
   });
 
-  // assertion-change-approved: the tabs were reordered and renamed; Portfolio now comes before the AI Pipeline and Engineering Insights
-  guestTest('sits before the AI Pipeline and Engineering Insights sections', async ({ page }) => {
+  // assertion-change-approved: the owner chose a five-tab home; the repos sit in Work between the Work cards and Engineering Insights, before the Live Demo tab
+  guestTest('sits in Work between the Work cards and Engineering Insights, before the Live Demo', async ({ page }) => {
     const order = await page.evaluate(() => {
-      const [stories, repos, demo] = ['success-stories-section', 'top-repos-section', 'ai-live-demo-section']
+      const [work, repos, stories, demo] = ['work-section', 'top-repos-section', 'success-stories-section', 'ai-live-demo-section']
         .map((id) => document.querySelector(`[data-testid="${id}"]`));
-      if (!stories || !repos || !demo) return 'missing';
+      if (!work || !repos || !stories || !demo) return 'missing';
       const after = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-      return after(repos, demo) && after(demo, stories) ? 'ok' : 'out of order';
+      return after(work, repos) && after(repos, stories) && after(stories, demo) ? 'ok' : 'out of order';
     });
     guestExpect(order).toBe('ok');
     await guestExpect(page.getByRole('heading', { name: 'Selected Projects' })).toBeVisible();
@@ -125,6 +125,9 @@ guestTest.describe('Guest home page — repositories carousel', () => {
     await guestExpect(repos).toHaveAttribute('data-autoplay', 'paused');
 
     await page.getByTestId('home-tab-repos').click();
+    // The Work cards sit above the carousel, and autoplay (by design) also
+    // pauses while the carousel is off screen; bring it into view.
+    await repos.scrollIntoViewIfNeeded();
     await page.mouse.move(0, 0);
     await guestExpect(repos).toHaveAttribute('data-autoplay', 'running');
   });
@@ -143,9 +146,9 @@ guestTest.describe('Guest home page — repositories carousel', () => {
     const stories = page.getByTestId('success-stories-section');
     await guestExpect(repos).toHaveAttribute('data-autoplay', 'running');
 
-    // Paused here, it stays put; Success Stories, back in its own tab, runs.
+    // Paused here, it stays put; Success Stories, below it in the same tab, runs.
     await page.getByTestId('repos-autoplay').click();
-    await page.getByTestId('home-tab-stories').click();
+    await stories.scrollIntoViewIfNeeded();
     await page.mouse.move(0, 0);
     await guestExpect(page.getByTestId('repos-autoplay')).toHaveAttribute('aria-label', 'Play auto-advance');
     await guestExpect(repos).toHaveAttribute('data-autoplay', 'paused');

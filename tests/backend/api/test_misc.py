@@ -89,3 +89,15 @@ def test_small_json_response_not_gzipped(client):
     r = client.get("/api/version", headers={"Accept-Encoding": "gzip"})
     assert r.status_code == 200
     assert "content-encoding" not in r.headers
+
+
+def test_case_study_page_is_served_as_its_own_html(client):
+    r = client.get("/work/flaky-tests-were-bugs")
+    assert r.status_code == 200
+    assert 'data-testid="case-study"' in r.text
+    assert "<title>Two Flaky Tests That Were Product Bugs" in r.text
+
+
+def test_unknown_case_study_is_a_404_not_the_spa(client):
+    r = client.get("/work/no-such-study")
+    assert r.status_code == 404

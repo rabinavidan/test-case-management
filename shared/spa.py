@@ -22,3 +22,21 @@ def is_page_path(path: str) -> bool:
     # file was asked for, not a page.
     last = path.rsplit("/", 1)[-1]
     return "." not in last
+
+
+# Standalone pages that are real HTML files, not the SPA: case studies at
+# /work/<slug>, from static/work/<slug>.html. Their own URL makes them
+# shareable and indexable on their own.
+_SLUG_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789-")
+
+
+def standalone_page(static_dir: str, path: str) -> str | None:
+    """The file serving `path` if it is a standalone page that exists, else None."""
+    import os
+
+    path = path.strip("/")
+    section, _, slug = path.partition("/")
+    if section != "work" or not slug or not set(slug) <= _SLUG_CHARS:
+        return None
+    file = os.path.join(static_dir, "work", f"{slug}.html")
+    return file if os.path.isfile(file) else None

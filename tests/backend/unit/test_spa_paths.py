@@ -37,3 +37,22 @@ def test_serve_static_mirror_agrees():
     spec.loader.exec_module(mod)
     for path, expected in PATHS.items():
         assert mod.is_page_path(path) is expected, path
+
+
+@pytest.mark.parametrize("path,expected", [
+    ("work/case", "case.html"),
+    ("/work/case/", "case.html"),
+    ("work/missing", None),
+    ("work/", None),
+    ("work/../etc/passwd", None),
+    ("work/Case", None),
+    ("work/case.html", None),
+    ("other/case", None),
+])
+def test_standalone_page_serves_only_existing_case_studies(tmp_path, path, expected):
+    from shared.spa import standalone_page
+
+    (tmp_path / "work").mkdir()
+    (tmp_path / "work" / "case.html").write_text("<h1>x</h1>")
+    page = standalone_page(str(tmp_path), path)
+    assert (pathlib.Path(page).name if page else None) == expected
