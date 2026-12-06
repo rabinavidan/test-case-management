@@ -14,20 +14,20 @@ guestTest.describe('Guest home page — Success Stories carousel', () => {
     await page.waitForLoadState('networkidle');
   });
 
-  // assertion-change-approved: the tabs were reordered and renamed; Engineering Insights now follows the AI Pipeline
-  guestTest('sits after the AI Pipeline section, in its own tab', async ({ page }) => {
+  // assertion-change-approved: the owner chose a five-tab home; Engineering Insights moved into the Work tab, after the Work cards and repos
+  guestTest('sits in the Work tab after the Work cards and repos, and an old link scrolls to it', async ({ page }) => {
     // networkidle can arrive before renderProjects() has written the page.
-    await guestExpect(page.getByTestId('home-tab-stories')).toHaveAttribute('aria-selected', 'true');
-    await guestExpect(page.getByTestId('ai-live-demo-section')).toHaveCount(1);
+    await guestExpect(page.getByTestId('home-tab-repos')).toHaveAttribute('aria-selected', 'true');
+    await guestExpect(page.getByTestId('top-repos-section')).toHaveCount(1);
     const order = await page.evaluate(() => {
-      const ids = ['.owner-banner', '[data-testid="success-stories-section"]', '[data-testid="ai-live-demo-section"]'];
-      const [hero, stories, demo] = ids.map((s) => document.querySelector(s));
-      if (!hero || !stories || !demo) return 'missing';
+      const ids = ['.owner-banner', '[data-testid="work-section"]', '[data-testid="top-repos-section"]', '[data-testid="success-stories-section"]'];
+      const [hero, work, repos, stories] = ids.map((s) => document.querySelector(s));
+      if (!hero || !work || !repos || !stories) return 'missing';
       const after = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-      return after(hero, demo) && after(demo, stories) ? 'ok' : 'out of order';
+      return after(hero, work) && after(work, repos) && after(repos, stories) ? 'ok' : 'out of order';
     });
     guestExpect(order).toBe('ok');
-    await guestExpect(page.getByRole('heading', { name: 'Engineering Insights' })).toBeVisible();
+    await guestExpect(page.getByRole('heading', { name: 'Engineering Insights' })).toBeInViewport();
   });
 
   guestTest('shows six stories, each linking to its LinkedIn post with real alt text', async ({ page }) => {

@@ -72,7 +72,8 @@ guestTest.describe('Guest recruiter view — Test Pyramid & AI-First Engineering
   });
 
   guestTest('the AI-First Engineering section shows at least four repo-backed workflows', async ({ page }) => {
-    await page.getByTestId('home-tab-ai').click();
+    await page.getByTestId('home-tab-engineering').click();
+    await page.getByTestId('home-subtab-ai').click();
     const section = page.getByTestId('ai-first-engineering-section');
     await guestExpect(section).toBeVisible();
     await guestExpect(section.getByText('AI Test-Case Generation')).toBeVisible();
@@ -86,7 +87,8 @@ guestTest.describe('Guest recruiter view — Test Pyramid & AI-First Engineering
   });
 
   guestTest('the AI roadmap lists M7–M10 and reliability guards R1–R2 as done', async ({ page }) => {
-    await page.getByTestId('home-tab-ai').click();
+    await page.getByTestId('home-tab-engineering').click();
+    await page.getByTestId('home-subtab-ai').click();
     const roadmap = page.getByTestId('ai-first-engineering-section').getByTestId('ai-roadmap');
     await guestExpect(roadmap).toBeVisible();
     for (const id of ['M7', 'M8', 'M9', 'M10', 'R1', 'R2']) {
@@ -97,7 +99,8 @@ guestTest.describe('Guest recruiter view — Test Pyramid & AI-First Engineering
   });
 
   guestTest('the "See the pipeline" button opens a static AI-pipeline walkthrough modal', async ({ page }) => {
-    await page.getByTestId('home-tab-ai').click();
+    await page.getByTestId('home-tab-engineering').click();
+    await page.getByTestId('home-subtab-ai').click();
     const section = page.getByTestId('ai-first-engineering-section');
     const demoButton = section.getByTestId('ai-pipeline-demo-btn');
     await guestExpect(demoButton).toBeVisible();

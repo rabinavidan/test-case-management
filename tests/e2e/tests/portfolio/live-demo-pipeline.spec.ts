@@ -71,7 +71,7 @@ test.describe('Guest home page — Live Demo pipeline motion', () => {
   });
 
   test('pauses while out of view (its tab closed), and resumes where it left off', async ({ page }) => {
-    await page.getByTestId('home-tab-stories').click();
+    await page.getByTestId('home-tab-repos').click(); // closes the Live Demo tab
     await expect(root).toHaveAttribute('data-pipe-live', 'paused');
     const at = await root.getAttribute('data-pipe-step');
     await page.clock.runFor(STEP_MS * 3);
@@ -97,7 +97,8 @@ test.describe('Guest home page — Live Demo pipeline motion', () => {
   });
 
   test('the "See the pipeline" modal runs its own replay', async ({ page }) => {
-    await page.getByTestId('home-tab-ai').click(); // the button lives in the AI Engineering tab
+    await page.getByTestId('home-tab-engineering').click(); // the button lives in the AI Engineering topic
+    await page.getByTestId('home-subtab-ai').click();
     await page.getByTestId('ai-pipeline-demo-btn').click();
     const modal = page.getByTestId('ai-pipeline-demo').getByTestId('pipe-root');
     await expect(modal).toHaveAttribute('data-pipe-live', 'running');

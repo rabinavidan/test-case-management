@@ -32,7 +32,8 @@ guestTest.describe('Home tab bar — the indicator', () => {
     };
     await settled();
 
-    await page.getByTestId('home-tab-ai').click();
+    await page.getByTestId('home-tab-engineering').click();
+    await page.getByTestId('home-subtab-ai').click();
     await settled();
 
     await page.setViewportSize({ width: 900, height: 800 });

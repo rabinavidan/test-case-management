@@ -76,16 +76,17 @@ test.describe('Home page — Overview tab', () => {
 test.describe('Home page — navigation', () => {
   // The Test Workspace tab shows only once a project exists, so these two
   // create one (signed in) and then look at the page as a guest.
-  seededTest('seven tabs in order, opening on About Me', async ({ page, authedRequest }) => {
+  // assertion-change-approved: the owner chose a five-tab home (About, Work, Engineering, Live Demo, App); AI Engineering is an Engineering topic and Success Stories sit in Work
+  seededTest('five tabs in order, opening on About', async ({ page, authedRequest }) => {
     const { id } = await (await authedRequest.post('/api/projects', { data: { name: `e2e-nav-${Date.now()}` } })).json();
     try {
       await page.goto('/#projects');
       const tabs = page.getByRole('tablist', { name: 'Explore this site' }).getByRole('tab');
-      await expect(tabs).toHaveCount(7);
-      await expect(tabs).toContainText(['About Me', 'Portfolio', 'Engineering Practices', 'AI Engineering', 'AI Pipeline', 'Engineering Insights', 'Test Workspace']);
+      await expect(tabs).toHaveCount(5);
+      await expect(tabs).toContainText(['About', 'Work', 'Engineering', 'Live Demo', 'App']);
       await expect(page.getByTestId('home-tab-overview')).toHaveAttribute('aria-selected', 'true');
       await page.getByTestId('home-tab-engineering').click();
-      await expect(page.getByTestId('engineering-topics').getByRole('tab')).toHaveText(['Test Strategy', 'Quality Metrics', 'How TestFlow Works', 'Technical Leadership']);
+      await expect(page.getByTestId('engineering-topics').getByRole('tab')).toHaveText(['Test Strategy', 'Quality Metrics', 'How TestFlow Works', 'AI Engineering', 'Technical Leadership']);
     } finally {
       await authedRequest.delete(`/api/projects/${id}`);
     }
@@ -120,21 +121,27 @@ test.describe('Home page — navigation', () => {
     await expect(label).toHaveText('Explore TestFlow');
   });
 
+  // assertion-change-approved: the owner chose a five-tab home (About, Work, Engineering, Live Demo, App); AI Engineering is an Engineering topic and Success Stories sit in Work
   test('old deep links still open their tab', async ({ page }) => {
     await page.goto('/#home/stories');
-    await expect(page.getByTestId('home-tab-stories')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByTestId('home-tab-stories')).toHaveText(/Engineering Insights/);
+    await expect(page.getByTestId('home-tab-repos')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('success-stories-section')).toBeVisible();
+    await page.goto('/#home/ai');
+    await expect(page.getByTestId('home-subtab-ai')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('ai-first-engineering-section')).toBeVisible();
     await page.goto('/#home/architecture');
     await expect(page.getByTestId('home-subtab-architecture')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('home-subtab-architecture')).toHaveText('How TestFlow Works');
   });
 });
 
-test.describe('Home page — AI Engineering tab', () => {
-  test('is a top-level tab of its own', async ({ page }) => {
+test.describe('Home page — AI Engineering topic', () => {
+  // assertion-change-approved: the owner chose a five-tab home (About, Work, Engineering, Live Demo, App); AI Engineering is an Engineering topic and Success Stories sit in Work
+  test('is a topic under Engineering', async ({ page }) => {
     await page.goto('/#projects');
-    await page.getByTestId('home-tab-ai').click();
-    await expect(page.getByTestId('home-tab-ai')).toHaveAttribute('aria-selected', 'true');
+    await page.getByTestId('home-tab-engineering').click();
+    await page.getByTestId('home-subtab-ai').click();
+    await expect(page.getByTestId('home-subtab-ai')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('ai-first-engineering-section')).toBeVisible();
   });
 });

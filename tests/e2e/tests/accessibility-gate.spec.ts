@@ -38,7 +38,9 @@ async function expectNoViolations(page: Page, label: string) {
 }
 
 // Every top-level tab, and each Engineering topic (#home/<topic> opens Engineering on it).
-const HOME_TABS = ['overview', 'stories', 'repos', 'demo', 'leadership', 'strategy', 'ai', 'kpis', 'architecture', 'projects'];
+// Every tab and Engineering topic. 'stories' is no longer a tab: its section is
+// scanned as part of 'repos' (Work), which now holds it.
+const HOME_TABS = ['overview', 'repos', 'demo', 'leadership', 'strategy', 'ai', 'kpis', 'architecture', 'projects'];
 
 /** An API client signed in as the e2e user. Worker-scoped setup can't use the
  * test-scoped auth fixtures, so it reads the same token global-setup saved. */

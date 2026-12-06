@@ -21,7 +21,7 @@ export class PortfolioPage extends BasePage {
   constructor(page: Page) {
     super(page);
     this.hero        = page.locator('.owner-banner');
-    this.homeTabs    = page.locator('[data-home-tab]');
+    this.homeTabs    = page.getByRole('tablist', { name: 'Explore this site' }).getByRole('tab');
     this.workSection = page.getByTestId('work-section');
     this.workCards   = page.getByTestId('work-card');
     this.caseStudy   = page.getByTestId('case-study');
@@ -31,6 +31,20 @@ export class PortfolioPage extends BasePage {
   async openHomeTab(tab: string): Promise<void> {
     await this.navigate(`/#home/${tab}`);
     await this.page.getByTestId(`home-tab-${tab}`).waitFor({ state: 'visible', timeout: this.TIMEOUT_LONG });
+  }
+
+  /** Opens the product's own address, /app, and waits for the home tabs. */
+  async openApp(): Promise<void> {
+    await this.navigate('/app');
+    await this.homeTabs.first().waitFor({ state: 'visible', timeout: this.TIMEOUT_LONG });
+  }
+
+  homeTab(id: string): Locator {
+    return this.page.getByTestId(`home-tab-${id}`);
+  }
+
+  homePanel(id: string): Locator {
+    return this.page.locator(`#home-panel-${id}`);
   }
 
   workCard(id: string): Locator {
