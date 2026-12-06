@@ -1267,7 +1267,7 @@ function renderCarousel({ id, prefix, noun, heading, subtitle, slides, slideTest
         class="carousel-track flex gap-4 overflow-x-auto snap-x snap-mandatory pb-1">
         ${slides.map((s, i) => `
           <article role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}: ${escHtml(s.label)}" data-testid="${slideTestId}" ${s.attrs || ""}
-            class="group snap-start shrink-0 w-[85%] sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)] rounded-xl overflow-hidden border border-white/10 bg-white/[.03] flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-sky-400/40 hover:shadow-lg hover:shadow-sky-500/10">
+            class="group snap-start shrink-0 w-[85%] sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)] rounded-xl overflow-hidden border border-white/10 bg-white/[.03] flex flex-col transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-sky-400/40 hover:shadow-lg hover:shadow-sky-500/10">
             ${s.html}
           </article>`).join("")}
       </div>
