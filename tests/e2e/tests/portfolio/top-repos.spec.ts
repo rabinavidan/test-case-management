@@ -125,6 +125,9 @@ guestTest.describe('Guest home page — repositories carousel', () => {
     await guestExpect(repos).toHaveAttribute('data-autoplay', 'paused');
 
     await page.getByTestId('home-tab-repos').click();
+    // The Work cards sit above the carousel, and autoplay (by design) also
+    // pauses while the carousel is off screen; bring it into view.
+    await repos.scrollIntoViewIfNeeded();
     await page.mouse.move(0, 0);
     await guestExpect(repos).toHaveAttribute('data-autoplay', 'running');
   });

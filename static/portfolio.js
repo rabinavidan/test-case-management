@@ -806,6 +806,7 @@ function buildPortfolioSections() {
   const overviewSection = !getToken() ? renderOverviewSection() : "";
   const successStoriesSection = !getToken() ? renderSuccessStoriesSection() : "";
   const topReposSection = !getToken() ? renderTopReposSection() : "";
+  const workSection = !getToken() ? renderWorkSection() : "";
 
   const aiLiveDemoSection = !getToken() ? `
     <div class="relative rounded-2xl overflow-hidden mb-6 px-5 py-6" style="background:linear-gradient(135deg,#020c1b,#071428,#030d1c)" data-testid="ai-live-demo-section">
@@ -1203,7 +1204,7 @@ function buildPortfolioSections() {
   ` : "";
 
   return {
-    archDiagram, demoBanner, techStackBanner, sysArchBanner, ownerCard, overviewSection, successStoriesSection, topReposSection, aiLiveDemoSection, leadershipImpactSection, deliveryWorkflowSection, testPyramidSection, aiFirstEngineeringSection, kpiDashboardSection, architectureStorySection, recruiterTourBanner, hydrateLiveKpis,
+    archDiagram, demoBanner, techStackBanner, sysArchBanner, ownerCard, overviewSection, successStoriesSection, topReposSection, workSection, aiLiveDemoSection, leadershipImpactSection, deliveryWorkflowSection, testPyramidSection, aiFirstEngineeringSection, kpiDashboardSection, architectureStorySection, recruiterTourBanner, hydrateLiveKpis,
   };
 }
 
@@ -1317,6 +1318,66 @@ function renderSuccessStoriesSection() {
 // The owner's top public GitHub repos. Summaries, headline facts and stacks
 // come from each repo's README (GitHub's own language/topic metadata is too
 // sparse to describe them).
+// Work: three areas of contribution, each told as Problem -> Contribution ->
+// Stack -> evidence. Every claim links to the code or PR that backs it; a
+// card gets a case-study page (/work/<slug>) once one is written.
+const REPO_URL = "https://github.com/rabinavidan/test-case-management";
+const WORK_CARDS = [
+  {
+    id: "e2e-architecture",
+    title: "Layered E2E Automation",
+    problem: "UI suites rot when specs own selectors, URLs and waits: one markup change breaks dozens of files, and a red build reads as flakiness.",
+    contribution: "A Playwright + TypeScript framework where specs hold only scenarios and assertions; pages, flows, API clients and config sit underneath, and ESLint fails the build when a spec crosses a layer.",
+    stack: ["Playwright", "TypeScript", "ESLint", "GitHub Actions"],
+    caseStudy: "/work/flaky-tests-were-bugs",
+    caseLabel: "Case study: two flaky tests that were product bugs",
+    source: `${REPO_URL}/tree/main/tests/e2e`,
+  },
+  {
+    id: "ci-quality-gates",
+    title: "CI Quality Gates",
+    problem: "Green CI means little if a test can be loosened to pass, or if two deployments of the same API drift apart unnoticed.",
+    contribution: "Gates that guard the tests themselves: an Assertion Guard that blocks deleted, loosened or inverted expect() calls, a monolith/microservices contract-parity test, and an 85% coverage floor.",
+    stack: ["pytest", "Python", "Schemathesis", "GitHub Actions"],
+    source: `${REPO_URL}/blob/main/scripts/assertion_guard.py`,
+  },
+  {
+    id: "ai-test-generation",
+    title: "AI Test Generation, Gated by Evals",
+    problem: "An LLM prompt change can quietly make generated test cases worse, and nobody notices until they are used.",
+    contribution: "AI-generated test cases behind an eval harness: every prompt change gets a new version and is scored against a stored baseline in CI, so a regression is blocked, not shipped.",
+    stack: ["FastAPI", "LLM evals", "Ollama", "GitHub Actions"],
+    source: `${REPO_URL}/tree/main/evals`,
+  },
+];
+
+function renderWorkSection() {
+  const card = (w, i) => `
+    <article data-testid="work-card" data-work-id="${w.id}"
+      class="flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
+      <p class="text-[11px] font-bold uppercase tracking-widest text-sky-700">0${i + 1}</p>
+      <h3 class="text-base font-bold text-slate-800 mt-1">${w.title}</h3>
+      <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-3">Problem</p>
+      <p class="text-sm text-slate-700" data-testid="work-problem">${w.problem}</p>
+      <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mt-3">Contribution</p>
+      <p class="text-sm text-slate-700" data-testid="work-contribution">${w.contribution}</p>
+      <ul class="flex flex-wrap gap-1.5 mt-3" aria-label="Stack">
+        ${w.stack.map((t) => `<li class="text-[11px] font-medium text-slate-700 bg-slate-100 rounded-full px-2.5 py-0.5">${t}</li>`).join("")}
+      </ul>
+      <div class="mt-auto pt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
+        ${w.caseStudy ? `<a href="${w.caseStudy}" data-testid="work-case-study" class="text-blue-700 hover:text-blue-900">${w.caseLabel} →</a>` : ""}
+        <a href="${w.source}" target="_blank" rel="noopener" data-testid="work-source" class="text-slate-600 hover:text-slate-900">View the code ↗</a>
+      </div>
+    </article>`;
+  return `
+    <section data-testid="work-section" aria-labelledby="work-heading" class="mb-6">
+      <p class="text-xs font-semibold text-slate-500 uppercase tracking-widest">Work</p>
+      <h2 id="work-heading" class="text-lg font-bold text-slate-800">Where the engineering happens</h2>
+      <p class="text-sm text-slate-600 mt-1 mb-4">Three areas, each with the problem it solves and the code that backs it.</p>
+      <div class="grid gap-4 md:grid-cols-3">${WORK_CARDS.map(card).join("")}</div>
+    </section>`;
+}
+
 const TOP_REPOS = [
   { name: "test-case-management", title: "TestFlow",
     summary: "This site: AI-assisted test case management with real-time runs, five services and five test stacks.",

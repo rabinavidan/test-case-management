@@ -1227,7 +1227,7 @@ async function renderProjects() {
 
   // Portfolio sections for the guest home: static/portfolio.js.
   const {
-    archDiagram, demoBanner, techStackBanner, sysArchBanner, ownerCard, overviewSection, successStoriesSection, topReposSection, aiLiveDemoSection, leadershipImpactSection, deliveryWorkflowSection, testPyramidSection, aiFirstEngineeringSection, kpiDashboardSection, architectureStorySection, recruiterTourBanner, hydrateLiveKpis,
+    archDiagram, demoBanner, techStackBanner, sysArchBanner, ownerCard, overviewSection, successStoriesSection, topReposSection, workSection, aiLiveDemoSection, leadershipImpactSection, deliveryWorkflowSection, testPyramidSection, aiFirstEngineeringSection, kpiDashboardSection, architectureStorySection, recruiterTourBanner, hydrateLiveKpis,
   } = buildPortfolioSections();
 
   if (!state.projects.length) {
@@ -1235,7 +1235,7 @@ async function renderProjects() {
       <div class="fade-in">
         ${ownerCard}
         ${homeTabsHtml({
-          overview: overviewSection, stories: successStoriesSection, repos: topReposSection, demo: aiLiveDemoSection,
+          overview: overviewSection, stories: successStoriesSection, repos: workSection + topReposSection, demo: aiLiveDemoSection,
           leadership: leadershipImpactSection + deliveryWorkflowSection, strategy: testPyramidSection,
           ai: aiFirstEngineeringSection, kpis: kpiDashboardSection,
           architecture: getToken() ? "" : demoBanner + renderShowcaseSection([archDiagram, techStackBanner, sysArchBanner, architectureStorySection]),
@@ -1328,7 +1328,7 @@ async function renderProjects() {
     <div class="fade-in">
       ${ownerCard}
       ${homeTabsHtml({
-        overview: overviewSection, stories: successStoriesSection, repos: topReposSection, demo: aiLiveDemoSection,
+        overview: overviewSection, stories: successStoriesSection, repos: workSection + topReposSection, demo: aiLiveDemoSection,
         leadership: leadershipImpactSection + deliveryWorkflowSection, strategy: testPyramidSection,
         ai: aiFirstEngineeringSection, kpis: kpiDashboardSection,
         architecture: getToken() ? "" : demoBanner + renderShowcaseSection([archDiagram, techStackBanner, sysArchBanner, architectureStorySection]),
