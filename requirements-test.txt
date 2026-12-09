@@ -11,9 +11,9 @@ pytest-xdist==3.8.0
 # (0.28+) because httpx 0.28 removed the `Client(app=...)` shortcut
 # starlette's TestClient (used throughout tests/backend/api, tests/backend/contract) relies
 # on — 0.27.x is the newest line that still supports it.
-httpx==0.27.2
+httpx==0.29.0
 pytest-json-report==1.5.0
-allure-pytest==2.13.5
+allure-pytest==2.16.2
 # Pinned to the 14.x line: 15.x+ requires pytest>=8.2, which conflicts with
 # the pytest==7.4.3 pin above.
 pytest-rerunfailures==14.0
@@ -24,7 +24,7 @@ schemathesis==3.39.16
 # an internal API schemathesis 3.x uses (AttributeError: 'many' object has no
 # attribute 'more'), failing every OpenAPI contract test. 6.170.9 is the last
 # version CI passed with.
-hypothesis==6.170.9
+hypothesis==6.170.29
 # tests/backend/contract/test_asyncapi_contract.py validates WebSocket messages
 # against docs/asyncapi.yaml. Already installed transitively by schemathesis;
 # listed so the direct import is declared.
@@ -40,17 +40,17 @@ redis==5.2.1
 # Python 3.12 (the runs/worker Docker images - see
 # microservices-smoke.yml); 3.0.11 is the actively maintained line and
 # fixes that.
-kafka-python==3.0.11
+kafka-python==3.0.13
 # Only used by tests/infra/ to parse `kubectl kustomize` output.
-PyYAML==6.0.1
+PyYAML==6.0.4
 # agents/test_plan_reviewer.py (LangChain-based) and its unit tests — the
 # latter use langchain_core's own FakeListChatModel, never a real Ollama
 # server. langchain-ollama is only imported lazily inside
 # build_ollama_chat_model(), but still needs to be installed for the tests
 # that call it (construction doesn't make a network call).
-langchain-core==1.6.3
-langchain-ollama==1.1.0
+langchain-core==1.9.1
+langchain-ollama==1.2.0
 # agents/pipeline_orchestrator.py's two LangGraph graphs and their unit
 # tests. Resolves cleanly against the langchain-core/pydantic pins above
 # (verified in a clean venv before pinning here) - no version conflicts.
-langgraph==1.2.11
+langgraph==1.2.25

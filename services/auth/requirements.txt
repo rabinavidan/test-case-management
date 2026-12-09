@@ -1,8 +1,8 @@
-fastapi==0.115.5
-uvicorn[standard]==0.52.4
-sqlalchemy==2.0.36
-psycopg2-binary==2.9.10
-passlib[sha256-crypt]==1.7.4
-slowapi==0.1.9
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+sqlalchemy==2.1.10
+psycopg2-binary==2.9.13
+passlib[sha256-crypt]==1.9.6
+slowapi==0.1.10
 # APM / log-trace correlation for Datadog — inert until DD_TRACE_ENABLED=true (docs/datadog.md).
-ddtrace==4.16.0
+ddtrace==4.17.2
