@@ -19,7 +19,7 @@ allure-pytest==2.13.5
 pytest-rerunfailures==14.0
 # Pinned to the 3.x line: 4.x requires pytest>=9, which conflicts with the
 # pytest==7.4.3 pin above.
-schemathesis==3.39.16
+schemathesis==4.34.4
 # hypothesis comes in through schemathesis, unpinned until now: 6.170.11 changed
 # an internal API schemathesis 3.x uses (AttributeError: 'many' object has no
 # attribute 'more'), failing every OpenAPI contract test. 6.170.9 is the last
