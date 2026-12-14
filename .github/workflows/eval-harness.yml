@@ -31,6 +31,7 @@ on:
       - "api/retrieval.py"
       - "api/triage_agent.py"
       - "api/ai_gateway.py"
+      - "api/profile_chat.py"
       - "evals/**"
       - ".github/workflows/eval-harness.yml"
   workflow_dispatch:
@@ -140,6 +141,20 @@ jobs:
               --output evals/reports/triage_trajectory.json --gate
           fi
 
+      - name: Run "Ask about my experience" chatbot eval (report-only)
+        # cv_assistant: the production chatbot prompt over a fixture fact
+        # sheet with planted fake PII. Report-only until a baseline is
+        # recorded: the measured findings (evals/README.md, "Chatbot eval")
+        # include a salary leak and repeated wording, and the plan is to
+        # record them, not to loosen thresholds until green. qwen2.5:3b is
+        # already pulled by the trajectory step above.
+        id: eval_cv_assistant
+        if: always()
+        run: |
+          mkdir -p evals/reports
+          python -m evals.cli --target cv_assistant --model qwen2.5:3b --runs 3 --temperature 0.9 \
+            --output evals/reports/cv_assistant.json
+
       - name: Commit refreshed baseline
         if: ${{ inputs.record_baseline == true }}
         run: |
@@ -166,12 +181,15 @@ jobs:
           for target, outcome in [
               ("test_generation", "${{ steps.eval_test_generation.outcome }}"),
               ("triage", "${{ steps.eval_triage.outcome }}"),
+              ("cv_assistant", "${{ steps.eval_cv_assistant.outcome }}"),
           ]:
               report_path = pathlib.Path(f"evals/reports/{target}.json")
               passed = outcome == "success"
               icon = "✅" if passed else "❌"
               verb = "recorded" if recording else "gate passed"
               status = f"{verb}" if passed else ("recording failed" if recording else "gate failed")
+              if target == "cv_assistant":
+                  status = "report-only (qwen2.5:3b)" if passed else "run failed"
               lines.append(f"### {icon} {target} — {status}")
               if not report_path.exists():
                   lines.append("_No report produced — the eval run itself failed before writing one._\n")

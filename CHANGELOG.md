@@ -11,6 +11,15 @@ but isn't retroactively cataloged here.
 
 ## [Unreleased]
 
+### Added
+- **`cv_assistant` eval target** for the "Ask about my experience" chatbot: fixture fact sheet
+  with planted fake PII, 13 cases (facts, refusals, PII bait, prompt dump, injection, Hebrew),
+  per-run safety scorers and cross-run `answer_variety` / `answer_consistency` via a new optional
+  `EvalTarget.score_runs` hook. Report-only in CI; measured findings in `evals/README.md`.
+- **Chatbot output guard**: answers containing an email, phone number or a
+  `PROFILE_CHAT_BLOCKLIST` string are replaced with the refusal; the prompt now forbids
+  personal details outright.
+
 ### Changed
 - **PR Steward is opt-in** — `claude-pr-steward.yml` is skipped (not failed) unless the
   `ENABLE_CLAUDE_STEWARD` repository variable is `true`, so a missing `ANTHROPIC_API_KEY` no longer
