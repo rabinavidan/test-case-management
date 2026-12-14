@@ -13,7 +13,7 @@ ON_TOPIC = [c for c in DATASET["cases"] if c["expected"]]
 
 def test_profile_file_parses_into_titled_sections():
     sections = profile_chat.load_sections()
-    assert len(sections) >= 15
+    assert len(sections) >= 12
     assert all(s.title and s.body for s in sections)
     assert not any("<!--" in s.body for s in sections)
 
@@ -79,3 +79,18 @@ def test_kill_switch_disables_even_when_configured(monkeypatch):
     monkeypatch.setenv("PROFILE_CHAT_PROVIDER", "ollama")
     monkeypatch.setenv("PROFILE_CHAT_ENABLED", "0")
     assert profile_chat.is_enabled() is False
+
+
+def test_answers_are_english_only_and_experience_only():
+    p = profile_chat.PROFILE_CHAT_SYSTEM_PROMPT
+    assert "Always answer in English" in p
+    assert "how this website or its code works" in p
+
+
+def test_same_question_gets_varied_prompts_and_sampling():
+    sections = profile_chat.retrieve("Has Rabin led teams?")
+    prompts = {profile_chat.build_user_prompt("Has Rabin led teams?", sections) for _ in range(40)}
+    assert len(prompts) > 1
+    assert all("<style>" in p for p in prompts)
+    assert profile_chat.TEMPERATURE >= 0.7
+    assert len(set(profile_chat.STYLE_HINTS)) >= 4

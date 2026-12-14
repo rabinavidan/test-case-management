@@ -52,11 +52,13 @@ def test_answer_is_grounded_and_cites_sources(client, model):
     assert "[Programming languages]" in call["user"]
     assert call["provider"] == "groq"
     assert call["model"] == profile_chat.DEFAULT_MODEL
+    assert call["temperature"] == profile_chat.TEMPERATURE
+    assert "<style>" in call["user"]
 
 
 def test_no_auth_needed(client, model):
     client.headers.pop("Authorization", None)
-    assert client.post("/api/profile-chat", json={"question": "What is TestFlow?"}).status_code == 200
+    assert client.post("/api/profile-chat", json={"question": "What is Rabin's current role?"}).status_code == 200
 
 
 def test_off_topic_question_is_refused_without_calling_the_model(client, model):

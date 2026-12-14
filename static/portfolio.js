@@ -1840,7 +1840,7 @@ const PROFILE_CHAT_SUGGESTIONS = [
   "What test frameworks has Rabin built?",
   "Has Rabin led teams?",
   "What generative AI experience does Rabin have?",
-  "What is TestFlow?",
+  "What did Rabin build at ZoomInfo?",
 ];
 
 async function initProfileChat() {

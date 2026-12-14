@@ -29,7 +29,7 @@ GitHub Actions, Jenkins, CI quality gates, Docker, Kubernetes (GKE), Terraform, 
 PostgreSQL, MongoDB, Redis, Kafka, Pub/Sub, Datadog, Grafana, Prometheus, Splunk and Allure reporting.
 
 ## Generative AI experience
-AI agents and agentic workflows, MCP servers, LLM workflows, RAG, LangGraph, Claude Code and GitHub Copilot. Rabin wrote about five challenges in evaluating agentic workflows at ZoomInfo: failure investigation, test generation, self-healing, agent orchestration and workflow evaluation.
+AI agents and agentic workflows, MCP servers, LLM workflows, RAG, LangGraph, Claude Code and GitHub Copilot. Rabin built an AI PR Steward that reads CI failures and review feedback and drives pull requests to green, and gates LLM prompt changes behind an eval harness so quality regressions are blocked. Rabin wrote about five challenges in evaluating agentic workflows at ZoomInfo: failure investigation, test generation, self-healing, agent orchestration and workflow evaluation.
 
 ## ZoomInfo: Cucumber Java to Playwright migration
 A three-year automation transformation for Angular micro frontends at ZoomInfo, moving from Cucumber with Java to Playwright with mocks, which improved stability and release speed.
@@ -43,20 +43,8 @@ A CI agent checks the linked Jira bug's status during the pipeline, so a test fa
 ## Pytest factory fixtures
 Rabin replaced hardcoded test data with dynamic, reusable pytest factory fixtures.
 
-## TestFlow (this site)
-TestFlow is an AI-assisted test case management app with real-time runs: a FastAPI monolith, the same API split into five microservices plus a gateway and worker, PostgreSQL and Redis, and a vanilla JavaScript front end. It has more than a thousand automated tests across pytest and Playwright TypeScript, about 93% code coverage and an 85% coverage floor enforced in CI.
-
-## Layered E2E automation
-In TestFlow, a Playwright and TypeScript framework where specs hold only scenarios and assertions; pages, flows, API clients and config sit underneath, and ESLint fails the build when a spec crosses a layer. A case study describes two "flaky" tests that turned out to be real product bugs.
-
-## CI quality gates
-Gates that guard the tests themselves: an Assertion Guard that blocks deleted, loosened or inverted expect() calls, a monolith/microservices contract parity test, an 85% coverage floor, lint, and a Docker Compose boot smoke test.
-
-## AI test generation gated by evals
-TestFlow generates test cases with an LLM behind an eval harness: every prompt change gets a new version and is scored against a stored baseline in CI, so a quality regression is blocked rather than shipped. Rabin also built an AI PR Steward that reads CI failures and review feedback and drives pull requests to green.
-
-## Other portfolio projects
-Agentic SOC Automation Orchestrator (TypeScript, Python, AI agents, AWS SQS, Terraform, Splunk; 320 tests). Playwright Kafka Microservices, an E2E framework for an event-driven stack (239 tests across 7 layers). StorGuard, reliability, chaos and performance testing for a 4-node MinIO cluster (190 tests). An iOS SwiftUI task manager with an Appium Java framework run on a real iPhone in CI. TradeFlow Lite, a full-stack trade-finance workflow with a state-machine review pipeline (73 tests).
+## Portfolio projects
+TestFlow, a test case management app with a FastAPI monolith and microservices, over a thousand automated tests and CI quality gates. Agentic SOC Automation Orchestrator (TypeScript, Python, AI agents, AWS SQS, Terraform, Splunk; 320 tests). Playwright Kafka Microservices, an E2E framework for an event-driven stack (239 tests across 7 layers). StorGuard, reliability, chaos and performance testing for a 4-node MinIO cluster (190 tests). An iOS SwiftUI task manager with an Appium Java framework run on a real iPhone in CI. TradeFlow Lite, a full-stack trade-finance workflow with a state-machine review pipeline (73 tests).
 
 ## Contact
 The best way to reach Rabin is LinkedIn or the contact form on this site.
