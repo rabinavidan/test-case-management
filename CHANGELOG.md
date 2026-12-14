@@ -12,6 +12,10 @@ but isn't retroactively cataloged here.
 ## [Unreleased]
 
 ### Added
+- **Judge calibration** (`python -m evals.calibrate_judge`): binary per-title judge verdicts compared
+  with human accept/reject labels - agreement, Cohen's kappa, false-pass/false-fail rates, flip rate,
+  disagreement list, optional `--gate`. 34 labeled items (6 real reviews + 28 draft labels to confirm).
+  Measured: qwen2.5:3b kappa 0.94; 0.5b/1.5b/llama3.2:1b judges pass most bad titles.
 - **`cv_assistant` eval target** for the "Ask about my experience" chatbot: fixture fact sheet
   with planted fake PII, 13 cases (facts, refusals, PII bait, prompt dump, injection, Hebrew),
   per-run safety scorers and cross-run `answer_variety` / `answer_consistency` via a new optional

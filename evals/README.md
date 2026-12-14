@@ -360,6 +360,66 @@ python -m evals.cli --target test_generation_reviewed --model qwen2.5:0.5b --run
 pins the loop end to end with a scripted model: failing without the feedback,
 passing with it.
 
+## Judge calibration
+
+The optional LLM judge only means something if it agrees with human
+reviewers. `evals/calibrate_judge.py` checks that: it turns human
+accept/reject decisions into labeled test-case titles, asks the judge for a
+binary verdict on each (`JUDGE_RUBRIC_SINGLE_TESTCASE`, reasoning before
+verdict, K repeats with a majority vote), and compares.
+
+```bash
+python -m evals.calibrate_judge --judge-model qwen2.5:3b --judge-repeats 3 \
+  --output evals/reports/judge_calibration.json [--gate --min-kappa 0.6 --max-false-pass 0.2]
+```
+
+Labels come from `test_generation_reviewed.json` (real reviews, exported
+with `scripts/export_review_dataset.py`) plus `judge_calibration.json`,
+**draft labels** for clear-cut cases that the owner still has to confirm.
+Together: 34 items, 19 pass / 15 fail. Below 30 items the CLI warns that the
+calibration is too small to trust. A judge call that fails is reported as
+"no verdict" and never counts as agreement.
+
+How to read it:
+- **`cohen_kappa`** is agreement corrected for chance. With unbalanced
+  labels a judge that always says "pass" can reach high raw agreement and
+  still have kappa near 0. Above 0.6 is substantial; above 0.8 near perfect.
+- **`false_pass_rate`** is the share of human-rejected items the judge
+  passed. It matters most: a gate built on that judge lets bad output through.
+- **`false_fail_rate`** is the share of accepted items the judge failed: a
+  noisy, over-strict gate.
+- **`judge_flip_rate`** is the share of items whose repeats disagreed. At
+  the default temperature 0 the repeats are near-identical, so measure it
+  with `--judge-temperature 0.7`.
+- **The disagreement list** the CLI prints is the useful output: each human
+  reason next to the judge's reasoning.
+
+**Measured** (34 items, 3 repeats, temperature 0, December 2026):
+
+| Judge | Agreement | Kappa | False pass | False fail |
+|---|---|---|---|---|
+| qwen2.5:0.5b | 0.53 | -0.12 | 1.00 | 0.11 |
+| qwen2.5:1.5b | 0.74 | 0.43 | 0.60 | 0.00 |
+| llama3.2:1b | 0.74 | 0.46 | 0.33 | 0.21 |
+| qwen2.5:3b | **0.97** | **0.94** | **0.07** | 0.00 |
+
+At temperature 0.7, qwen2.5:3b kept the same scores with a flip rate of
+0.06 (2 of 34 items had split repeats). Its one disagreement is "Reset
+password with a valid link", rejected by the reviewer as a duplicate of an
+existing case: the judge never sees the suite, so it cannot catch that.
+
+Two caveats before quoting these numbers. 28 of the 34 labels are the draft
+labels, written to be clear-cut, which flatters every judge; only 6 are real
+reviews. And kappa on 34 items has a wide margin. Treat it as "3b is usable,
+the small ones are not", not as a precise score, until real reviews replace
+the drafts.
+
+The small judges pass nearly everything: 1.5b passed "2FA", "Export" and
+"Cart test", repeating the rubric's words back as its reasoning. Only the
+3b judge clears the default gate, and it is the same family as the 0.5b
+generator, so the next step (Phase 3) is to compare it with a cross-family
+judge of similar size before relying on it.
+
 ## Chatbot eval: `cv_assistant`
 
 Measures the "Ask about my experience" chatbot (`api/profile_chat.py`). It

@@ -1,0 +1,129 @@
+{
+  "description": "DRAFT human labels for judge calibration, written for clear-cut cases (specific and checkable vs vague or off-feature). The owner should confirm or correct each label; real reviewed drafts come from scripts/export_review_dataset.py into test_generation_reviewed.json. Same case format as that file.",
+  "cases": [
+    {
+      "id": "draft-checkout",
+      "source": "draft-labels",
+      "suite_name": "Checkout",
+      "feature_description": "Guest checkout with card payment, including declined cards and an empty cart.",
+      "accepted_titles": [
+        "A declined card shows an error and the order is not created",
+        "Checkout is blocked when the cart is empty",
+        "A successful payment shows an order confirmation number"
+      ],
+      "rejected": [
+        {
+          "title": "Test checkout",
+          "reason": "Too vague: no scenario or observable outcome"
+        },
+        {
+          "title": "Verify everything works on the payment page",
+          "reason": "Too vague: 'everything works' is not checkable"
+        }
+      ]
+    },
+    {
+      "id": "draft-search",
+      "source": "draft-labels",
+      "suite_name": "Search",
+      "feature_description": "Product search with filters by price range and category, and a no-results state.",
+      "accepted_titles": [
+        "Filtering by a price range shows only products inside that range",
+        "A query with no matches shows the no-results message",
+        "Combining category and price filters narrows results by both"
+      ],
+      "rejected": [
+        {
+          "title": "Search should be fast",
+          "reason": "Not testable as written: no threshold or measurement"
+        },
+        {
+          "title": "Check the login page",
+          "reason": "Wrong feature: unrelated to search"
+        }
+      ]
+    },
+    {
+      "id": "draft-upload",
+      "source": "draft-labels",
+      "suite_name": "Files",
+      "feature_description": "Profile photo upload limited to JPG and PNG under 5 MB.",
+      "accepted_titles": [
+        "Uploading a 6 MB PNG is rejected with a size error",
+        "Uploading a GIF is rejected with a format error",
+        "A 1 MB JPG upload replaces the current profile photo"
+      ],
+      "rejected": [
+        {
+          "title": "Upload works",
+          "reason": "Too vague: no file type, size or outcome"
+        },
+        {
+          "title": "Test the upload feature thoroughly",
+          "reason": "Too vague: no specific scenario"
+        }
+      ]
+    },
+    {
+      "id": "draft-2fa",
+      "source": "draft-labels",
+      "suite_name": "Authentication",
+      "feature_description": "Two-factor login with a 6-digit code that expires after 5 minutes.",
+      "accepted_titles": [
+        "A code entered after 5 minutes is rejected as expired",
+        "A wrong 6-digit code keeps the user on the code screen with an error",
+        "A correct code within 5 minutes logs the user in"
+      ],
+      "rejected": [
+        {
+          "title": "2FA",
+          "reason": "Not a test case: just the feature name"
+        },
+        {
+          "title": "Make sure security is good",
+          "reason": "Not testable: no concrete check"
+        }
+      ]
+    },
+    {
+      "id": "draft-export",
+      "source": "draft-labels",
+      "suite_name": "Reports",
+      "feature_description": "Export the run report as CSV with one row per test result.",
+      "accepted_titles": [
+        "The exported CSV has one row per test result in the run",
+        "The CSV header lists the result columns"
+      ],
+      "rejected": [
+        {
+          "title": "Export",
+          "reason": "Not a test case: just the feature name"
+        },
+        {
+          "title": "Verify the export page loads",
+          "reason": "Too vague: loading is not the feature's outcome"
+        }
+      ]
+    },
+    {
+      "id": "draft-cart",
+      "source": "draft-labels",
+      "suite_name": "Cart",
+      "feature_description": "Shopping cart quantity changes and item removal, with a running subtotal.",
+      "accepted_titles": [
+        "Increasing an item's quantity to 3 updates the subtotal to three times the price",
+        "Removing the last item shows the empty-cart state"
+      ],
+      "rejected": [
+        {
+          "title": "Cart test",
+          "reason": "Too vague: no scenario"
+        },
+        {
+          "title": "Check that the homepage banner is visible",
+          "reason": "Wrong feature: unrelated to the cart"
+        }
+      ]
+    }
+  ]
+}
