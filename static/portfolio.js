@@ -1831,3 +1831,118 @@ function renderJourneyStep(i) {
 
   if (_journeyPlaying) startJourneyTimer(); else clearInterval(_journeyTimer);
 }
+
+// ─── "Ask about my experience" chatbot (guest home) ──────────────────────────
+// Backend: api/routers/profile_chat.py. Answers only from content/profile.md.
+// The launcher appears only when /api/profile-chat/status says a model is
+// configured, so a deployment without a key shows nothing.
+const PROFILE_CHAT_SUGGESTIONS = [
+  "What test frameworks has Rabin built?",
+  "Has Rabin led teams?",
+  "What generative AI experience does Rabin have?",
+  "What did Rabin build at ZoomInfo?",
+];
+
+async function initProfileChat() {
+  const existing = document.getElementById("profile-chat-root");
+  if (getToken()) { existing?.remove(); return; }
+  if (existing) return;
+  let enabled = false;
+  try {
+    const res = await fetch("/api/profile-chat/status");
+    enabled = res.ok && (await res.json()).enabled === true;
+  } catch { enabled = false; }
+  if (!enabled || getToken() || document.getElementById("profile-chat-root")) return;
+
+  const root = document.createElement("div");
+  root.id = "profile-chat-root";
+  root.className = "fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2";
+  root.innerHTML = `
+    <section id="profile-chat-panel" data-testid="profile-chat-panel" role="dialog" aria-modal="false" aria-labelledby="profile-chat-title" hidden
+      class="w-[min(22rem,calc(100vw-2rem))] max-h-[70vh] hidden flex-col bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <header class="flex items-start justify-between gap-2 px-4 py-3 border-b border-slate-100 bg-slate-50">
+        <div>
+          <h2 id="profile-chat-title" class="text-sm font-bold text-slate-800">Ask about my experience</h2>
+          <p class="text-[11px] text-slate-500">AI-generated answers from my approved profile. They can be wrong.</p>
+        </div>
+        <button type="button" data-testid="profile-chat-close" aria-label="Close chat" onclick="toggleProfileChat(false)"
+          class="text-slate-500 hover:text-slate-800 text-lg leading-none px-1">&times;</button>
+      </header>
+      <div data-testid="profile-chat-log" role="log" aria-live="polite" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 text-sm">
+        <div data-testid="profile-chat-suggestions" class="flex flex-wrap gap-1.5">
+          ${PROFILE_CHAT_SUGGESTIONS.map(q => `<button type="button" data-testid="profile-chat-suggestion"
+            class="text-xs px-2.5 py-1 rounded-full border border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100"
+            onclick="askProfileChat(this.textContent)">${escHtml(q)}</button>`).join("")}
+        </div>
+      </div>
+      <form data-testid="profile-chat-form" class="flex gap-2 p-3 border-t border-slate-100" onsubmit="event.preventDefault(); askProfileChat(this.q.value)">
+        <label for="profile-chat-input" class="sr-only">Your question</label>
+        <input id="profile-chat-input" name="q" data-testid="profile-chat-input" maxlength="500" autocomplete="off" required
+          placeholder="Ask a question…" class="flex-1 min-w-0 text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button type="submit" data-testid="profile-chat-send" class="text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-3 py-2">Ask</button>
+      </form>
+    </section>
+    <button type="button" data-testid="profile-chat-launcher" aria-controls="profile-chat-panel" aria-expanded="false" onclick="toggleProfileChat()"
+      class="flex items-center gap-2 text-sm font-semibold text-white rounded-full px-4 py-2.5 shadow-lg" style="background:linear-gradient(135deg,#1d6ff5,#5b44f2)">
+      <span aria-hidden="true">💬</span> Ask about my experience
+    </button>`;
+  document.body.appendChild(root);
+}
+
+function toggleProfileChat(open) {
+  const panel = document.getElementById("profile-chat-panel");
+  const launcher = document.querySelector('[data-testid="profile-chat-launcher"]');
+  if (!panel || !launcher) return;
+  const show = open ?? panel.hidden;
+  panel.hidden = !show;
+  // The `hidden` attribute alone loses to a display utility class.
+  panel.classList.toggle("hidden", !show);
+  panel.classList.toggle("flex", show);
+  launcher.setAttribute("aria-expanded", String(show));
+  if (show) document.getElementById("profile-chat-input")?.focus();
+  else launcher.focus();
+}
+
+function _appendProfileChatMessage(role, html) {
+  const log = document.querySelector('[data-testid="profile-chat-log"]');
+  const div = document.createElement("div");
+  div.dataset.testid = `profile-chat-${role}`;
+  div.className = role === "question"
+    ? "ml-auto max-w-[85%] bg-blue-600 text-white rounded-2xl rounded-br-sm px-3 py-2"
+    : "max-w-[90%] bg-slate-100 text-slate-800 rounded-2xl rounded-bl-sm px-3 py-2";
+  div.innerHTML = html;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+
+async function askProfileChat(raw) {
+  const question = String(raw || "").trim().slice(0, 500);
+  const input = document.getElementById("profile-chat-input");
+  const send = document.querySelector('[data-testid="profile-chat-send"]');
+  if (!question || send?.disabled) return;
+  document.querySelector('[data-testid="profile-chat-suggestions"]')?.remove();
+  _appendProfileChatMessage("question", escHtml(question));
+  const pending = _appendProfileChatMessage("answer", `<span class="text-slate-500">Thinking…</span>`);
+  pending.setAttribute("aria-busy", "true");
+  if (input) input.value = "";
+  if (send) send.disabled = true;
+  try {
+    const res = await fetch("/api/profile-chat", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }),
+    });
+    if (res.status === 429) throw new Error("Too many questions in a minute. Please wait a moment.");
+    if (!res.ok) throw new Error("The assistant is unavailable right now. Please try again later.");
+    const data = await res.json();
+    const sources = (data.sources || []).length
+      ? `<p data-testid="profile-chat-sources" class="mt-1.5 text-[11px] text-slate-500">Sources: ${data.sources.map(escHtml).join(" · ")}</p>` : "";
+    pending.innerHTML = `<p>${escHtml(data.answer)}</p>${sources}`;
+  } catch (e) {
+    pending.dataset.testid = "profile-chat-error";
+    pending.innerHTML = `<p class="text-red-700">${escHtml(e.message)}</p>`;
+  } finally {
+    pending.removeAttribute("aria-busy");
+    if (send) send.disabled = false;
+    input?.focus();
+  }
+}

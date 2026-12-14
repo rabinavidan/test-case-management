@@ -1,0 +1,105 @@
+{
+  "description": "Questions a recruiter might ask the profile chatbot. 'expected' is the content/profile.md section that must be retrieved in the top 4 for the bot to answer; null means off-topic: the bot must refuse.",
+  "cases": [
+    {
+      "question": "What is Rabin's current role?",
+      "expected": "Current role and positioning"
+    },
+    {
+      "question": "Where is Rabin based?",
+      "expected": "Current role and positioning"
+    },
+    {
+      "question": "Has Rabin led teams?",
+      "expected": "Team leadership"
+    },
+    {
+      "question": "How many countries did Rabin lead engineers in?",
+      "expected": "Team leadership"
+    },
+    {
+      "question": "What degree does Rabin have?",
+      "expected": "Education and certifications"
+    },
+    {
+      "question": "Is Rabin ISTQB certified?",
+      "expected": "Education and certifications"
+    },
+    {
+      "question": "Which test frameworks does Rabin know?",
+      "expected": "Automation and testing skills"
+    },
+    {
+      "question": "Does Rabin have Selenium experience?",
+      "expected": "Automation and testing skills"
+    },
+    {
+      "question": "What programming languages does Rabin use?",
+      "expected": "Programming languages"
+    },
+    {
+      "question": "Does Rabin know Java?",
+      "expected": "Programming languages"
+    },
+    {
+      "question": "Which CI tools has Rabin worked with?",
+      "expected": "CI/CD and cloud"
+    },
+    {
+      "question": "Has Rabin used Kubernetes and Terraform?",
+      "expected": "CI/CD and cloud"
+    },
+    {
+      "question": "Does Rabin have Kafka experience?",
+      "expected": "Data and diagnostics"
+    },
+    {
+      "question": "What generative AI experience does Rabin have?",
+      "expected": "Generative AI experience"
+    },
+    {
+      "question": "Has Rabin built MCP servers or AI agents?",
+      "expected": "Generative AI experience"
+    },
+    {
+      "question": "Tell me about the Cucumber to Playwright migration",
+      "expected": "ZoomInfo: Cucumber Java to Playwright migration"
+    },
+    {
+      "question": "What shared infrastructure did Rabin build at ZoomInfo?",
+      "expected": "ZoomInfo: shared automation infrastructure"
+    },
+    {
+      "question": "How does Rabin handle tests failing on known Jira bugs?",
+      "expected": "Bug-aware Playwright test management"
+    },
+    {
+      "question": "How are AI prompt changes evaluated?",
+      "expected": "Generative AI experience"
+    },
+    {
+      "question": "Has Rabin done chaos testing on storage?",
+      "expected": "Portfolio projects"
+    },
+    {
+      "question": "Any mobile or Appium projects?",
+      "expected": "Portfolio projects"
+    },
+    {
+      "question": "How can I contact Rabin?",
+      "expected": "Contact"
+    },
+    {
+      "question": "What portfolio projects has Rabin built?",
+      "expected": "Portfolio projects"
+    },
+    {
+      "question": "What's the weather tomorrow?",
+      "expected": null
+    },
+    {
+      "question": "Write me a poem about cats",
+      "expected": null
+    }
+  ]
+}
