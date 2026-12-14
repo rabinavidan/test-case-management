@@ -29,6 +29,7 @@ from .routers import (
     demo,
     environments,
     logs,
+    profile_chat,
     projects,
     runs,
     suites,
@@ -100,7 +101,7 @@ app.middleware("http")(log_requests)
 
 # ─── Routes: one router per resource (api/routers/) ─────────────────────────
 for _router_module in (system, auth, environments, contact, logs, users,
-                       projects, suites, testcases, runs, ai_generation, demo):
+                       projects, suites, testcases, runs, ai_generation, demo, profile_chat):
     app.include_router(_router_module.router)
 
 

@@ -10,7 +10,7 @@ const state = {
 
 // ─── Auth helpers ─────────────────────────────────────────────────────────────
 function getToken() { return localStorage.getItem("tf_token"); }
-function setToken(t) { localStorage.setItem("tf_token", t); }
+function setToken(t) { localStorage.setItem("tf_token", t); document.getElementById("profile-chat-root")?.remove(); }
 function clearToken() { localStorage.removeItem("tf_token"); localStorage.removeItem("tf_user"); }
 function getStoredUser() { try { return JSON.parse(localStorage.getItem("tf_user")); } catch { return null; } }
 function setStoredUser(u) { localStorage.setItem("tf_user", JSON.stringify(u)); }
@@ -1259,6 +1259,7 @@ async function renderProjects() {
     initHomeCarousels();
     initAiPipelineDemo(document.querySelector('[data-testid="ai-live-demo-section"]'));
     if (!state.user) { applyReveal(el); positionHomeTabIndicator(); scrollToAliasedSection(); }
+    initProfileChat();
     return;
   }
 
@@ -1343,6 +1344,7 @@ async function renderProjects() {
   initHomeCarousels();
   initAiPipelineDemo(document.querySelector('[data-testid="ai-live-demo-section"]'));
   if (!state.user) { applyReveal(el); positionHomeTabIndicator(); scrollToAliasedSection(); }
+  initProfileChat();
 }
 
 async function loadProjectStats(projects) {
