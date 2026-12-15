@@ -73,3 +73,45 @@ def parse_judge_score(raw: str) -> float:
     parsed = json.loads(text)
     score = float(parsed["score"])
     return max(0.0, min(1.0, score))
+
+
+# ─── Per-title binary verdicts (judge calibration, evals/judge_calibration.py) ─
+# One test-case title, pass/fail, reasoning BEFORE the verdict so the model
+# commits to an argument first. Binary because a human reviewer's
+# accept/reject decision is binary: it is what the judge gets compared to.
+JUDGE_RUBRIC_SINGLE_TESTCASE = (
+    "You are an expert QA lead reviewing ONE AI-generated test case title for a feature. "
+    "Decide whether a careful reviewer would accept it into the test suite.\n"
+    "Pass only if ALL of these hold:\n"
+    "- It is specific and testable as written, not vague (\"verify the page works\" fails).\n"
+    "- It names an observable outcome a tester could check.\n"
+    "- It matches the feature description.\n"
+    "- It is not a trivial or obvious duplicate of another scenario for the same feature.\n"
+    "Respond with a JSON object matching exactly this schema, reasoning first: "
+    '{"reasoning": <one short sentence>, "verdict": "pass" | "fail"}'
+)
+
+
+def build_judge_prompt_for_single_testcase(item: dict) -> tuple:
+    user_prompt = (
+        f"Suite: {item.get('suite_name', '')}\n"
+        f"Feature description: {item.get('feature_description', '')}\n\n"
+        f"Test case title: {item['title']}"
+    )
+    return JUDGE_RUBRIC_SINGLE_TESTCASE, user_prompt
+
+
+def parse_judge_verdict(raw: str) -> tuple[bool, str]:
+    """Returns (passed, reasoning). Same fence-stripping as parse_judge_score;
+    raises on invalid JSON or a missing/unknown verdict - a judge failure to
+    report as "no verdict", never a silent fail."""
+    text = raw.strip()
+    if text.startswith("```"):
+        text = text.split("```")[1]
+        if text.startswith("json"):
+            text = text[4:]
+    parsed = json.loads(text)
+    verdict = str(parsed["verdict"]).strip().lower()
+    if verdict not in ("pass", "fail"):
+        raise ValueError(f"verdict must be 'pass' or 'fail', got {parsed['verdict']!r}")
+    return verdict == "pass", str(parsed.get("reasoning", ""))

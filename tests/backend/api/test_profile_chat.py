@@ -99,3 +99,9 @@ def test_endpoint_is_rate_limited():
     from api.rate_limit import limiter
     limits = limiter._route_limits.get(f"{ask_profile.__module__}.{ask_profile.__name__}", [])
     assert [str(lim.limit) for lim in limits] == ["10 per 1 minute"]
+
+
+def test_blank_question_422_has_the_standard_validation_shape(client, model):
+    r = client.post("/api/profile-chat", json={"question": "   "})
+    assert r.status_code == 422
+    assert isinstance(r.json()["detail"], list)

@@ -1,6 +1,6 @@
 """Public "Ask about my experience" endpoints (see api/profile_chat.py)."""
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from .. import profile_chat
 from ..rate_limit import limiter
@@ -10,6 +10,15 @@ router = APIRouter()
 
 class ProfileQuestion(BaseModel):
     question: str = Field(min_length=1, max_length=profile_chat.MAX_QUESTION_CHARS)
+
+    @field_validator("question")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        # Rejected by the model, not the handler, so the 422 has FastAPI's
+        # standard validation-error shape that the OpenAPI schema promises.
+        if not value.strip():
+            raise ValueError("Question is empty")
+        return value.strip()
 
 
 class ProfileAnswer(BaseModel):
@@ -26,9 +35,7 @@ def profile_chat_status():
 @router.post("/api/profile-chat", response_model=ProfileAnswer)
 @limiter.limit("10/minute")
 def ask_profile(request: Request, body: ProfileQuestion):
-    question = body.question.strip()
-    if not question:
-        raise HTTPException(status_code=422, detail="Question is empty")
+    question = body.question
     if not profile_chat.is_enabled():
         # Feature flag off (or no model key): the endpoint behaves as absent.
         raise HTTPException(status_code=404, detail="The chatbot is not enabled")

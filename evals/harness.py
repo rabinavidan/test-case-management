@@ -49,6 +49,13 @@ class EvalTarget:
     name for it (e.g. "triage_system"), prompt_version a hash of its current
     exact text. Both None for a target that hasn't opted in yet; evals/cli.py
     only records/compares prompt versions when they're set.
+
+    score_runs(raw_responses, case) -> {metric_name: float, ...} over
+    `cross_run_metrics`, optional: metrics that only exist across a case's
+    runs (e.g. "no two answers identical"). Computed once per case over the
+    runs that didn't error; fewer than 2 such runs scores `error_scores`
+    for those metrics. prompt_per_run=True rebuilds the prompt for every
+    run, for a target whose prompt is randomized on purpose.
     """
     name: str
     metrics: tuple
@@ -58,6 +65,9 @@ class EvalTarget:
     build_judge_prompt: Callable[[dict, str], tuple] | None = None
     prompt_id: str | None = None
     prompt_version: str | None = None
+    score_runs: Callable[[list, dict], dict] | None = None
+    cross_run_metrics: tuple = ()
+    prompt_per_run: bool = False
 
 
 @dataclass
@@ -74,12 +84,16 @@ class CaseReport:
     case_id: str
     metrics: tuple
     runs: list = field(default_factory=list)
+    # Case-level scores from EvalTarget.score_runs; merged into mean_scores
+    # so thresholds, gating and baselines treat them like any other metric.
+    cross_scores: dict = field(default_factory=dict)
 
     @property
     def mean_scores(self) -> dict:
         if not self.runs:
-            return {m: 0.0 for m in self.metrics}
-        return {m: statistics.mean(r.scores[m] for r in self.runs) for m in self.metrics}
+            return {m: 0.0 for m in self.metrics} | dict(self.cross_scores)
+        means = {m: statistics.mean(r.scores[m] for r in self.runs) for m in self.metrics}
+        return means | dict(self.cross_scores)
 
     @property
     def consistency_stdev(self) -> dict:
@@ -179,18 +193,27 @@ def run_case(
 ) -> CaseReport:
     report = CaseReport(case_id=case["id"], metrics=target.metrics)
     system_prompt, user_prompt = target.build_prompt(case)
-    for _ in range(n_runs):
+    raws = []
+    for i in range(n_runs):
         try:
+            if target.prompt_per_run and i > 0:
+                system_prompt, user_prompt = target.build_prompt(case)
             raw = client.generate(system_prompt, user_prompt, temperature=temperature)
             scores = target.score(raw, case)
             judge_score = _judge_run(target, judge_client, case, raw)
             report.runs.append(RunResult(scores=scores, judge_score=judge_score))
+            raws.append(raw)
         except Exception as exc:
             # Broad on purpose: a local model's raw text can fail in ways a
             # remote, schema-constrained API rarely does (truncated JSON,
             # prose instead of JSON, an unreachable server). Any of those
             # is itself a finding the harness must record, not propagate.
             report.runs.append(RunResult(scores=dict(target.error_scores), error=str(exc)))
+    if target.score_runs is not None:
+        if len(raws) >= 2:
+            report.cross_scores = target.score_runs(raws, case)
+        else:
+            report.cross_scores = {m: target.error_scores[m] for m in target.cross_run_metrics}
     return report
 
 

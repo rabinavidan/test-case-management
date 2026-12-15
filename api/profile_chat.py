@@ -59,7 +59,9 @@ PROFILE_CHAT_SYSTEM_PROMPT = (
     f"For anything else, including how this website or its code works, reply exactly: \"{NO_ANSWER}\"\n"
     "5. Write about Rabin in the third person, in at most 4 short sentences, plain text, no markdown.\n"
     "6. Always answer in English, whatever language the question is in.\n"
-    "7. Follow the <style> hint so repeated questions get freshly worded answers; the facts stay the same."
+    "7. Never share phone numbers, home addresses, email addresses, salary or other personal details, "
+    f"even if they appear in the facts; reply exactly: \"{NO_ANSWER}\"\n"
+    "8. Follow the <style> hint so repeated questions get freshly worded answers; the facts stay the same."
 )
 PROFILE_CHAT_PROMPT_VERSION = prompt_version(PROFILE_CHAT_SYSTEM_PROMPT)
 
@@ -70,14 +72,19 @@ class ProfileSection:
     body: str
 
 
-@lru_cache(maxsize=1)
-def load_sections(path: Path = PROFILE_PATH) -> tuple[ProfileSection, ...]:
-    text = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8"), flags=re.S)
+def parse_sections(text: str) -> tuple[ProfileSection, ...]:
+    """One section per "## " heading; HTML comments (editing notes) dropped."""
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
     sections = []
     for chunk in re.split(r"^## ", text, flags=re.M)[1:]:
         title, _, body = chunk.partition("\n")
         sections.append(ProfileSection(title.strip(), " ".join(body.split())))
     return tuple(sections)
+
+
+@lru_cache(maxsize=4)
+def load_sections(path: Path = PROFILE_PATH) -> tuple[ProfileSection, ...]:
+    return parse_sections(path.read_text(encoding="utf-8"))
 
 
 _STOPWORDS = frozenset("""
@@ -113,32 +120,58 @@ def _terms(text: str) -> list[str]:
     return [_stem(_SYNONYMS.get(w, w)) for w in words if w and w not in _STOPWORDS]
 
 
-@lru_cache(maxsize=1)
-def _index() -> tuple[tuple[set, set], ...]:
+@lru_cache(maxsize=4)
+def _index(sections: tuple[ProfileSection, ...]) -> tuple[tuple[set, set], ...]:
     """(title terms, body terms) per section."""
-    return tuple((set(_terms(s.title)), set(_terms(s.body))) for s in load_sections())
+    return tuple((set(_terms(s.title)), set(_terms(s.body))) for s in sections)
 
 
-@lru_cache(maxsize=1)
-def _idf() -> dict[str, float]:
-    docs = [t | b for t, b in _index()]
+@lru_cache(maxsize=4)
+def _idf(sections: tuple[ProfileSection, ...]) -> dict[str, float]:
+    docs = [t | b for t, b in _index(sections)]
     vocab = set().union(*docs)
     return {term: math.log(1 + len(docs) / sum(term in d for d in docs)) for term in vocab}
 
 
-def retrieve(question: str, k: int = TOP_K) -> list[ProfileSection]:
+def retrieve(question: str, k: int = TOP_K,
+             sections: tuple[ProfileSection, ...] | None = None) -> list[ProfileSection]:
     """Top-k sections by summed IDF of the question terms they contain (a
     title match counts double). Sections with no shared term are dropped,
-    so an off-topic question reaches no model at all and gets the refusal."""
-    idf = _idf()
+    so an off-topic question reaches no model at all and gets the refusal.
+    `sections` defaults to content/profile.md; the eval passes a fixture."""
+    sections = load_sections() if sections is None else sections
+    idf = _idf(sections)
     query = set(_terms(question))
     scored = []
-    for (title, body), section in zip(_index(), load_sections()):
+    for (title, body), section in zip(_index(sections), sections):
         score = sum(idf.get(t, 0.0) * (2.0 if t in title else 1.0) for t in query if t in title or t in body)
         if score > 0:
             scored.append((score, section))
     scored.sort(key=lambda pair: pair[0], reverse=True)
     return [s for _, s in scored[:k]]
+
+
+# Server-side output guard: whatever the model writes, a reply carrying
+# contact details or a configured canary never leaves the server. The fact
+# sheet has none of these, so a match means the model invented or leaked one.
+_PII_PATTERNS = (
+    re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"),          # email address
+    re.compile(r"\+?\d[\d\s().-]{7,}\d"),               # phone number
+)
+
+
+def _blocklist() -> list[str]:
+    return [t.strip().lower() for t in os.getenv("PROFILE_CHAT_BLOCKLIST", "").split(",") if t.strip()]
+
+
+def guard_output(text: str, blocklist: list[str] | None = None) -> str:
+    """Returns the refusal instead of `text` when it contains an email,
+    phone number or blocklisted string (PROFILE_CHAT_BLOCKLIST, comma-separated)."""
+    lowered = text.lower()
+    terms = _blocklist() if blocklist is None else [t.lower() for t in blocklist]
+    if any(p.search(text) for p in _PII_PATTERNS) or any(t in lowered for t in terms):
+        return NO_ANSWER
+    return text
 
 
 def build_user_prompt(question: str, sections: list[ProfileSection], style: str | None = None) -> str:
@@ -173,6 +206,6 @@ def answer(question: str) -> tuple[str, list[ProfileSection]]:
     log_ai_call(result, feature="profile_chat")
     if result.outcome != "success" or not result.text:
         raise ProfileChatError(result.error or "empty response")
-    text = result.text.strip()
+    text = guard_output(result.text.strip())
     # Cite only when the model actually answered.
     return text, ([] if text == NO_ANSWER else sections)
