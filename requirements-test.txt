@@ -1,4 +1,4 @@
-pytest==7.4.3
+pytest==9.2.0
 pytest-cov==7.1.0
 # Parallelizes tests/backend/unit tests/backend/api tests/backend/contract tests/backend/services across
 # worker processes (-n auto in test.yml). Safe because every DB-backed
@@ -15,10 +15,10 @@ httpx==0.27.2
 pytest-json-report==1.5.0
 allure-pytest==2.13.5
 # Pinned to the 14.x line: 15.x+ requires pytest>=8.2, which conflicts with
-# the pytest==7.4.3 pin above.
+# the pytest==9.2.0 pin above.
 pytest-rerunfailures==14.0
 # Pinned to the 3.x line: 4.x requires pytest>=9, which conflicts with the
-# pytest==7.4.3 pin above.
+# pytest==9.2.0 pin above.
 schemathesis==3.39.16
 # hypothesis comes in through schemathesis, unpinned until now: 6.170.11 changed
 # an internal API schemathesis 3.x uses (AttributeError: 'many' object has no
